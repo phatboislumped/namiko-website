@@ -60,11 +60,11 @@
       <div class="signup">
         <p class="kicker">A psychological horror experience</p>
         <h2>Some things are better left unseen.</h2>
-        <p class="copy">Step into the world of Namiko. Join the list for development updates, first looks, and news on the game's release.</p>
+        <p class="copy">Get an email when Namiko’s next trailer drops, when the demo is ready, and when the game launches.</p>
         <form id="signup-form">
           <div class="field">
             <input id="email" name="email" type="email" autocomplete="email" placeholder="Your email address" aria-label="Your email address" required>
-            <button id="submit" type="submit">JOIN THE LIST&nbsp; ↗</button>
+            <button id="submit" type="submit">KEEP ME UPDATED&nbsp; ↗</button>
           </div>
           <label class="consent"><input id="consent" type="checkbox" required><span>I agree to receive occasional email updates about Namiko. I can unsubscribe at any time.</span></label>
           <p class="message" id="message" role="status" aria-live="polite"></p>
@@ -95,16 +95,16 @@
         body:JSON.stringify({data:{type:'subscription',attributes:{custom_source:'Namiko official website signup',profile:{data:{type:'profile',attributes:{email:address,subscriptions:{email:{marketing:{consent:'SUBSCRIBED'}}}}}}},relationships:{list:{data:{type:'list',id:'UJPbQB'}}}}})
       });
       if(response.status===202){
-        message.textContent='You’re on the list. Check your inbox to confirm your subscription.';
-        email.value='';consent.checked=false;button.textContent='YOU’RE IN';
+        message.textContent='Check your inbox to confirm your subscription.';
+        email.value='';consent.checked=false;button.textContent='CHECK YOUR INBOX';
       }else{
         let detail='Something went wrong. Please try again in a moment.';
         try{const data=await response.json();if(data.errors?.[0]?.detail)detail=data.errors[0].detail}catch(_){}
-        message.textContent=detail;message.className='message error';button.disabled=false;button.textContent='JOIN THE LIST ↗';
+        message.textContent=detail;message.className='message error';button.disabled=false;button.textContent='KEEP ME UPDATED ↗';
       }
     }catch(_){
       message.textContent='Could not connect just now. Please try again.';
-      message.className='message error';button.disabled=false;button.textContent='JOIN THE LIST ↗';
+      message.className='message error';button.disabled=false;button.textContent='KEEP ME UPDATED ↗';
     }
   });
 })();
