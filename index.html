@@ -22,17 +22,14 @@
     if(!address)return;
     button.disabled=true;button.textContent='SENDING…';message.textContent='';message.className='message';
     try{
-      const response=await fetch('https://a.klaviyo.com/client/subscriptions/?company_id=YfKcD3',{
-        method:'POST',
-        headers:{'Content-Type':'application/vnd.api+json','revision':'2026-07-15'},
-        body:JSON.stringify({data:{type:'subscription',attributes:{custom_source:'Namiko official website signup',profile:{data:{type:'profile',attributes:{email:address,subscriptions:{email:{marketing:{consent:'SUBSCRIBED'}}}}}}},relationships:{list:{data:{type:'list',id:document.getElementById('list').value==='playtest'?'XRnEg8':'UJPbQB'}}}}})
-      });
-      if(response.status===202){
-        message.textContent='Check your inbox to confirm your subscription.';
+      const response=await fetch('/api/signup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:address,list:document.getElementById('list').value,consent:consent.checked,company:form.elements.company.value})});
+      if(response.ok){
+        const result=await response.json();
+        message.textContent=result.confirmationSent?'Registration received. Check your inbox.':'Registration received. Confirmation email could not be sent.';
         email.value='';consent.checked=false;button.disabled=false;button.textContent='REQUEST ACCESS';
       }else{
         let detail='Something went wrong. Please try again in a moment.';
-        try{const data=await response.json();if(data.errors?.[0]?.detail)detail=data.errors[0].detail}catch(_){}
+        try{const data=await response.json();if(data.error)detail=data.error}catch(_){}
         message.textContent=detail;message.className='message error';button.disabled=false;button.textContent='REQUEST ACCESS';
       }
     }catch(_){
