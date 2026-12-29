@@ -1,6 +1,7 @@
 export default {
  async fetch(request, env) {
   const url = new URL(request.url);
+  if (url.pathname === '/api/feedback') return feedback(request, env, url);
   if (url.pathname !== '/api/signup') return env.ASSETS.fetch(request);
   const reply = (body,status=200) => Response.json(body,{status,headers:{'Cache-Control':'no-store'}});
   if(request.method !== 'POST') return reply({error:'Method not allowed'},405);
@@ -21,3 +22,74 @@ export default {
   } catch {return reply({error:'Could not complete registration. Please try again.'},400);}
  }
 };
+
+const prompts = [
+  "Name or username (optional)",
+  "What was your first impression?",
+  "What was the creepiest moment, if any?",
+  "Where did your playthrough end?",
+  "Before seeing any hints, what do you think was happening to Namiko?",
+  "Did you ever feel lost or confused?",
+  "How did movement and combat feel?",
+  "Did anything break your immersion?",
+  "Did you encounter any bugs?",
+  "If you saved, loaded or respawned, did your progress come back as expected?",
+  "Roughly how long did you play?",
+  "Would you genuinely want to continue playing?",
+  "What was your favourite part?",
+  "What was your least favourite part?",
+  "What would you change?",
+  "How would you rate the experience out of 10?",
+  "Did you see the little girl?",
+  "Did you find the doll charm?",
+  "Did you look through the peephole at the temple?",
+  "Did you figure out the missing statue puzzle?",
+  "Did you understand how to use the charm and spell together?",
+  "Did your playthrough end at the temple?",
+  "Did you see the “Thank you for playing” screen?"
+];
+
+async function feedback(request, env, url) {
+  const reply = (status) => Response.json({ok:status===200}, {
+    status, headers:{'Cache-Control':'no-store'}
+  });
+  if (request.method !== 'POST') return reply(405);
+  if (request.headers.get('Origin') !== url.origin) return reply(403);
+  if (request.headers.get('Content-Type')?.split(';')[0] !== 'application/json') return reply(415);
+  if (!env.RESEND_API_KEY || !env.SIGNUP_NOTIFY_EMAIL) return reply(503);
+  if (Number(request.headers.get('Content-Length')) > 100000) return reply(413);
+  let data;
+  try {
+    const raw = await request.text();
+    if (raw.length > 100000) return reply(413);
+    data = JSON.parse(raw);
+  } catch { return reply(400); }
+  if (!data || data.company !== '' || typeof data.id !== 'string' ||
+      !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(data.id)) return reply(400);
+  const answers = data.answers;
+  if (!Array.isArray(answers) || answers.length !== prompts.length ||
+      answers.some((value,i)=>typeof value !== 'string' || value.length > (i===0?60:1300)) ||
+      !answers.slice(1).some(value=>value.trim())) return reply(400);
+
+  const player = answers[0].replace(/[^\p{L}\p{N} ._@-]/gu,'').trim() || 'Anonymous';
+  const text = ['NAMIKO | Private playtest feedback',
+    ...prompts.map((prompt,i)=>(i+1)+'. '+prompt+'\n'+(answers[i].trim() || 'Skipped'))
+  ].join('\n\n');
+  try {
+    const result = await fetch('https://api.resend.com/emails', {
+      method:'POST',
+      headers:{
+        'Authorization':'Bearer '+env.RESEND_API_KEY,
+        'Content-Type':'application/json',
+        'Idempotency-Key':'feedback/'+data.id
+      },
+      body:JSON.stringify({
+        from:'Namiko <notifications@namiko.co.uk>',
+        to:[env.SIGNUP_NOTIFY_EMAIL],
+        subject:'NAMIKO | Playtest feedback — '+player,
+        text
+      })
+    });
+    return reply(result.ok ? 200 : 502);
+  } catch { return reply(502); }
+}

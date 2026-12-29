@@ -1,0 +1,166 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;600&family=IBM+Plex+Mono&display=swap" rel="stylesheet">
+<title>NAMIKO • Private playtest</title>
+<style>
+*{box-sizing:border-box}body{background:radial-gradient(ellipse at 50% 0,#39241f,transparent 520px),#121313;color:#f5ebd8;margin:0;font:16px/1.5 system-ui}main{max-width:705px;margin:auto;padding:30px 20px 68px}header{text-align:center}svg{width:108px;color:#de8763}h1{font:36px Georgia;letter-spacing:.31em;margin:0 0 8px;padding-left:.31em}small,#step{font:bold 12px system-ui;color:#e4a482;letter-spacing:2px;text-transform:uppercase}h2{font:30px Georgia;margin:14px 0}p{color:#cfc4b7;margin:8px 0 20px}article{border-top:1px solid #765343;margin:24px 0;padding-top:18px}fieldset{padding:0;border:none;margin:22px 0;min-width:0}legend{font-weight:550;padding:0;margin-bottom:9px}label{display:inline-flex;align-items:center;background:#262421;border:1px solid #52473d;margin:0 6px 7px 0;padding:8px 12px;border-radius:4px;cursor:pointer}label:has(:checked){background:#582b24;border-color:#e99776}input{accent-color:#e78363;margin:0 8px 0 0}textarea,input[type=text]{resize:vertical;width:100%;display:block;padding:12px;background:#1c1c1a;border:1px solid #63574a;border-radius:4px;color:inherit;font:inherit}::placeholder{color:#afa79c}button{background:#efbb94;border:1px solid #efbb94;font:bold 15px system-ui;padding:13px 18px;border-radius:4px;color:#231915;cursor:pointer}button:hover{filter:brightness(1.14)}#prev{background:transparent;color:#e7c6ae;border-color:#735c4a}nav{display:flex;gap:10px;flex-wrap:wrap}#next{margin-left:auto}#status{color:#ffbf99}#out{font-size:14px}summary{cursor:pointer;color:#eac1ab}details{margin:15px 0}
+
+body{background:linear-gradient(155deg,#231619,transparent 440px),#101112;color:#e4e2d9;font:17px/1.5 Barlow,Arial,sans-serif}
+svg{color:#de6057;width:88px}
+h1,h2{font:700 42px/1.1 "Barlow Condensed",Impact,sans-serif;text-transform:uppercase}
+h1{letter-spacing:.18em;padding-left:.18em}
+small,#step{font:13px "IBM Plex Mono",monospace;color:#eaa29d}
+p{color:#c1c1be}article{border:0;margin:14px 0}
+progress{display:block;width:100%;height:5px;border:0;margin:0 0 16px;accent-color:#ce393e}
+progress::-webkit-progress-bar{background:#353638}
+progress::-webkit-progress-value{background:#ce393e}
+label,textarea,input[type=text]{background:#191a1c;border-color:#45474a}
+label:has(:checked){border-color:#df6262;background:#4a2326}
+input{accent-color:#d13239}
+button{background:#b52e32;color:white;border-color:#b52e32}
+button:disabled{opacity:.6}#prev{color:#ddd;border-color:#555}
+#out{min-height:320px}#status{color:#ffb3ac}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid white;outline-offset:2px}
+</style><main><header><svg viewBox="0 0 120 46" fill="none" stroke="currentColor"><path d="M3 23Q60 -16 117 23Q60 62 3 23Z"/><circle cx="60" cy="23" r="18"/><circle cx="60" cy="23" r="8" fill="currentColor"/><path d="M60 1V45M34 7L39 14M86 7L81 14"/></svg><h1>NAMIKO</h1><small>Private playtest feedback</small></header>
+
+<article>
+<progress id="progress" max="5" value="1" aria-label="Survey progress"></progress>
+<div id="step" tabindex="-1"></div>
+<div id="pages"></div>
+</article>
+<input type="text" id="company" hidden tabindex="-1" autocomplete="off" aria-hidden="true">
+<nav><button id="prev">← Back</button><button id="next">Continue →</button></nav>
+<p id="status" role="status"></p>
+<noscript>Please enable JavaScript to open the feedback form.</noscript>
+</main>
+<script>
+
+const sections=[
+["Your first impressions","Thanks for playing my game! Please fill this in after your first session, even if you stopped early. Short, honest answers help me most. Skip anything you like. Later pages contain spoilers. Your answers will be emailed to me when you submit. Please leave out personal contact details. — Onyx",
+["Name or username (optional)","@handle","short"],
+["What was your first impression?","What stood out in the opening minutes?"],
+["What was the creepiest moment, if any?","What made it work for you?"],
+["Where did your playthrough end?","Describe the last thing you saw or did. If you stopped early, what happened?"],
+["Before seeing any hints, what do you think was happening to Namiko?","A guess is fine."]],
+["How it played","Think about the parts you reached. A location or a specific example makes it easier for me to find the issue.",
+["Did you ever feel lost or confused?",["No","Briefly","Several times","I got stuck"],"Where? What did you think you needed to do?"],
+["How did movement and combat feel?","How did the camera, movement and attacks feel? Mention if you didn’t reach combat."],
+["Did anything break your immersion?","A camera angle, sound, animation, menu or anything else?"],
+["Did you encounter any bugs?",["No","Maybe","Yes"],"What happened, where, and what did you do just before it happened?"],
+["If you saved, loaded or respawned, did your progress come back as expected?",["Yes","No","Unsure","Didn’t try"],"Did any items disappear or events repeat?"],
+["Roughly how long did you play?",["Under 15 min","15–30 min","31–45 min","46–60 min","Over an hour","Unsure"]]],
+["Your verdict","Imagine you could play the next section right now.",
+["Would you genuinely want to continue playing?",["Yes","Maybe","No"],"What makes you say that?"],
+["What was your favourite part?","A moment, place or mechanic…"],
+["What was your least favourite part?","Where did you start to lose interest, if at all?"],
+["What would you change?","If I could fix or improve one thing first, what should it be?"],
+["How would you rate the experience out of 10?",Array.from({length:10},(_,i)=>String(i+1)),"Any last thoughts?"]],
+["What did you discover?","Spoilers ahead. Please answer from memory without going back into the game. Missing something is useful feedback too.",
+["Did you see the little girl?",["Yes","No","Not sure"],"Where did you see her? Did you see her more than once?"],
+["Did you find the doll charm?",["Picked it up","Saw it but left it","Never saw it","Not sure"],"What did you think it was for?"],
+["Did you look through the peephole at the temple?",["Yes","Saw it but didn’t look","Never saw it","Unsure"],"If you looked, what did you see?"],
+["Did you figure out the missing statue puzzle?",["On my own","With help","Found it but got stuck","Didn’t reach it","Unsure"]],
+["Did you understand how to use the charm and spell together?",["Yes","Eventually","No","Didn’t get that far"],"What helped or confused you?"],
+["Did your playthrough end at the temple?",["Yes","I visited it but ended elsewhere","I never reached it","Not sure"]],
+["Did you see the “Thank you for playing” screen?",["Yes","No","Not sure"]]]
+];
+const el = id => document.getElementById(id);
+const pages = el('pages'), answers = [];
+function add(parent,tag,text=''){
+  const node=document.createElement(tag);
+  node.textContent=text;
+  parent.append(node);
+  return node;
+}
+for(const [title,intro,...items] of sections){
+  const page=add(pages,'section');
+  add(page,'h2',title);
+  add(page,'p',intro);
+  for(const [prompt,options,hint] of items){
+    const field=add(page,'fieldset');
+    add(field,'legend',prompt);
+    const choice=Array.isArray(options);
+    if(choice){
+      if(options.length===10) add(field,'p','1 = very poor · 10 = excellent');
+      for(const value of options){
+        const label=add(field,'label'), radio=add(label,'input');
+        radio.type='radio';
+        radio.name='q'+answers.length;
+        radio.value=value;
+        label.append(value);
+      }
+    }
+    let input;
+    if(!choice || hint){
+      const short=hint==='short';
+      input=add(field,short?'input':'textarea');
+      if(short) input.type='text';
+      else input.rows=2;
+      input.maxLength=short?60:1200;
+      input.placeholder=choice?hint:options;
+      input.setAttribute('aria-label',choice?hint:prompt);
+    }
+    answers.push(()=>[field.querySelector(':checked')?.value,input?.value.trim()].filter(Boolean).join(' — '));
+  }
+}
+const review=add(pages,'section');
+add(review,'h2','Review your answers');
+add(review,'p','Submit once to email your answers to Onyx. You can go back to edit them first.');
+const out=add(review,'textarea');
+out.id='out';
+out.readOnly=true;
+out.setAttribute('aria-label','Your answers');
+const questions=sections.flatMap(s=>s.slice(2).map(x=>x[0]));
+let step=0, busy=false, previousBody, submissionId;
+function show(){
+  const last=step===sections.length;
+  Array.from(pages.children).forEach((page,i)=>page.hidden=i!==step);
+  el('progress').value=step+1;
+  el('step').textContent=last?'Review':'Part '+(step+1)+' of 4';
+  el('prev').hidden=!step;
+  el('next').textContent=['Continue →','Continue →','Spoiler questions →','Review answers →','Submit feedback'][step];
+  el('status').textContent='';
+  if(last) out.value=answers.map((read,i)=>questions[i]+'\n'+(read()||'—')).join('\n\n');
+  el('step').focus();
+  window.scrollTo(0,0);
+}
+el('prev').onclick=()=>{if(!busy && step>0){step--; show()}};
+el('next').onclick=async()=>{
+  if(busy) return;
+  if(step<sections.length){step++;show();return}
+  const values=answers.map(read=>read());
+  if(!values.slice(1).some(Boolean)){
+    el('status').textContent='Please go back and answer at least one question about the game.';
+    return;
+  }
+  const body=JSON.stringify(values);
+  if(body!==previousBody){
+    submissionId=crypto.randomUUID();
+    previousBody=body;
+  }
+  busy=el('next').disabled=el('prev').disabled=true;
+  el('status').textContent='Sending feedback…';
+  const abort=new AbortController();
+  const timer=setTimeout(()=>abort.abort(),20000);
+  try{
+    const response=await fetch('/api/feedback',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      signal:abort.signal,
+      body:JSON.stringify({answers:values,id:submissionId,company:el('company').value})
+    });
+    if(!response.ok || !(await response.json()).ok) throw Error();
+    el('next').hidden=el('prev').hidden=true;
+    el('step').textContent='Feedback sent';
+    pages.replaceChildren();
+    add(pages,'h2','Thank you for playing Namiko.');
+    add(pages,'p','I really appreciate you taking the time to play and tell me what you thought. You can close this page now. — Onyx');
+    el('status').textContent='';
+    el('step').focus();
+    window.scrollTo(0,0);
+  }catch{
+    busy=el('next').disabled=el('prev').disabled=false;
+    el('status').textContent='Couldn’t confirm delivery. Your answers are still here. Retry or copy the text above and message Onyx.';
+  }finally{clearTimeout(timer)}
+};
+show();
+</script></html>
