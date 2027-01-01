@@ -23,7 +23,40 @@ export default {
  }
 };
 
-const prompts = [
+const currentPrompts = [
+  "Name or username (optional)",
+  "What was your first impression?",
+  "What was the creepiest moment, if any?",
+  "Where did your playthrough end?",
+  "Before seeing any hints, what do you think was happening to Namiko?",
+  "Did you ever feel lost or confused?",
+  "How did movement and combat feel?",
+  "How did you find the amount of reading?",
+  "How did you feel about the amount of combat?",
+  "Did anything break your immersion?",
+  "How well did the game run on your computer?",
+  "Did you encounter any bugs?",
+  "If you saved, loaded or respawned, did your progress come back as expected?",
+  "Roughly how long did you play?",
+  "Would you genuinely want to continue playing?",
+  "What moment stayed with you most after playing?",
+  "What other games, if any, did Namiko remind you of?",
+  "What was your favourite part?",
+  "What was your least favourite part?",
+  "What would you change?",
+  "How would you rate the experience out of 10?",
+  "Did you see the little girl?",
+  "Did you find the doll charm?",
+  "Did you look through the peephole at the temple?",
+  "Did you figure out the missing statue puzzle?",
+  "Did you understand how to use the charm and spell together?",
+  "Did you find the hidden room containing the Castle Key?",
+  "How far did you get?",
+  "Did you see the “Thank you for playing” screen?"
+];
+
+// Keep accepting the original questionnaire from tabs opened before deployment.
+const legacyPrompts = [
   "Name or username (optional)",
   "What was your first impression?",
   "What was the creepiest moment, if any?",
@@ -67,6 +100,7 @@ async function feedback(request, env, url) {
   if (!data || data.company !== '' || typeof data.id !== 'string' ||
       !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(data.id)) return reply(400);
   const answers = data.answers;
+  const prompts = answers?.length === legacyPrompts.length ? legacyPrompts : currentPrompts;
   if (!Array.isArray(answers) || answers.length !== prompts.length ||
       answers.some((value,i)=>typeof value !== 'string' || value.length > (i===0?60:1300)) ||
       !answers.slice(1).some(value=>value.trim())) return reply(400);
